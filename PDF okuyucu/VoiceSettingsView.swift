@@ -1,0 +1,120 @@
+import SwiftUI
+import AVFoundation
+
+struct VoiceSettingsView: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("appLanguage") private var appLanguage: AppLanguage = .turkish
+    @AppStorage("speechRateMultiplier") private var speechRate: Double = 0.8
+
+    @State private var turkishVoices: [AVSpeechSynthesisVoice] = []
+    @State private var englishVoices: [AVSpeechSynthesisVoice] = []
+    @State private var selectedIdentifier: String? = UserDefaults.standard.string(forKey: "preferredVoiceIdentifier")
+
+    var body: some View {
+        NavigationView {
+            List {
+                // 1. Uygulama ve Okuma Dili Seçici
+                Section(appLanguage == .turkish ? "Uygulama ve Okuma Dili" : "App & Reading Language") {
+                    Picker(appLanguage == .turkish ? "Dil" : "Language", selection: $appLanguage) {
+                        ForEach(AppLanguage.allCases) { lang in
+                            Text(lang.title).tag(lang)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                }
+
+                // 2. Okuma Hızı
+                Section(appLanguage == .turkish ? "Okuma Hızı" : "Reading Speed") {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            Text(appLanguage == .turkish ? "Yavaş" : "Slower")
+                            Spacer()
+                            Text(appLanguage == .turkish
+                                 ? "Hız: %\(Int((speechRate * 100).rounded()))"
+                                 : "Speed: \(Int((speechRate * 100).rounded()))%")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.tint)
+                            Spacer()
+                            Text(appLanguage == .turkish ? "Hızlı" : "Faster")
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                        Slider(value: $speechRate, in: 0.4...1.6, step: 0.05)
+
+                        Text(appLanguage == .turkish
+                             ? "Seçili hemen uygulanır ve sayfa okumada geçerli olur. %100 sistem varsayılan hızdır."
+                             : "Takes effect immediately for page reading. 100% is the system default speed.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                // 3. Türkçe Sesler
+                Section(appLanguage == .turkish ? "Türkçe Sesler" : "Turkish Voices") {
+                    ForEach(turkishVoices, id: \.identifier) { voice in
+                        voiceRow(voice)
+                    }
+                }
+
+                // 4. İngilizce Sesler
+                Section(appLanguage == .turkish ? "İngilizce Sesler" : "English Voices") {
+                    ForEach(englishVoices, id: \.identifier) { voice in
+                        voiceRow(voice)
+                    }
+                }
+            }
+            .navigationTitle(appLanguage == .turkish ? "Dil ve Ses Seçimi" : "Language & Voice")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(appLanguage == .turkish ? "Kapat" : "Close") { dismiss() }
+                }
+            }
+            .onAppear {
+                loadVoices()
+            }
+        }
+        .navigationViewStyle(.stack)
+    }
+
+    private func voiceRow(_ voice: AVSpeechSynthesisVoice) -> some View {
+        Button {
+            selectedIdentifier = voice.identifier
+            UserDefaults.standard.set(voice.identifier, forKey: "preferredVoiceIdentifier")
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(voice.name)
+                        .foregroundStyle(.primary)
+                    Text("\(voice.language) • \(qualityText(voice.quality))")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                if selectedIdentifier == voice.identifier {
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(.tint)
+                }
+            }
+        }
+    }
+
+    private func qualityText(_ quality: AVSpeechSynthesisVoiceQuality) -> String {
+        switch quality {
+        case .premium: return "Premium"
+        case .enhanced: return appLanguage == .turkish ? "Gelişmiş" : "Enhanced"
+        default: return appLanguage == .turkish ? "Varsayılan" : "Default"
+        }
+    }
+
+    private func loadVoices() {
+        let allVoices = AVSpeechSynthesisVoice.speechVoices()
+        if #available(iOS 17.0, *) {
+            turkishVoices = allVoices.filter { $0.language.hasPrefix("tr") && !$0.voiceTraits.contains(.isPersonalVoice) }
+            englishVoices = allVoices.filter { $0.language.hasPrefix("en") && !$0.voiceTraits.contains(.isPersonalVoice) }
+        } else {
+            turkishVoices = allVoices.filter { $0.language.hasPrefix("tr") }
+            englishVoices = allVoices.filter { $0.language.hasPrefix("en") }
+        }
+    }
+}

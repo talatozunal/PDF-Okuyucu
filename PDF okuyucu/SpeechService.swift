@@ -1,0 +1,270 @@
+import AVFoundation
+
+final class SpeechService: NSObject, AVSpeechSynthesizerDelegate {
+    static let shared = SpeechService()
+
+    private let synthesizer = AVSpeechSynthesizer()
+    var isSpeaking: Bool { synthesizer.isSpeaking || synthesizer.isPaused }
+    private var highlightHandler: ((NSRange?) -> Void)?
+    private var finishHandler: (() -> Void)?
+
+    // Parçalı okuma: her parçanın orijinal metindeki UTF-16 başlangıç konumu
+    // (kelime vurgusu için gerekli)
+    private var segmentOffsets: [ObjectIdentifier: Int] = [:]
+    private var remainingSegments = 0
+
+    private struct SpeechSegment {
+        let text: String
+        let offset: Int
+        let pauseAfter: TimeInterval
+    }
+
+    private override init() {
+        super.init()
+        synthesizer.delegate = self
+    }
+
+    func speak(_ text: String, completion: ((NSRange?) -> Void)? = nil, onFinish: (() -> Void)? = nil) {
+        // Önce eski oturumun durumunu temizle, sonra durdur — böylece durdurma
+        // sırasında gelen senkron didFinish/didCancel sinyalleri yok sayılır.
+        segmentOffsets.removeAll()
+        remainingSegments = 0
+        highlightHandler = nil
+        finishHandler = nil
+
+        synthesizer.stopSpeaking(at: .immediate)
+
+        // Gerçek iPhone cihazlarda sessiz modda bile ses çıkmasını sağlar
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: .duckOthers)
+            try AVAudioSession.sharedInstance().setActive(true)
+        } catch {
+            print("Ses oturumu başlatılamadı: \(error.localizedDescription)")
+        }
+
+        // Kelime takibi (vurgulama) geri çağrısını bağla
+        self.highlightHandler = completion
+        self.finishHandler = onFinish
+
+        // Noktalama işaretlerine göre parçala: "." → tam durma, "," → yarım durma
+        let segments = splitForSpeech(text)
+        guard !segments.isEmpty else {
+            let handler = finishHandler
+            finishHandler = nil
+            highlightHandler = nil
+            handler?()
+            return
+        }
+
+        let voice = resolveVoice(for: text)
+        let rate = resolveRate()
+
+        remainingSegments = segments.count
+        for segment in segments {
+            let utterance = AVSpeechUtterance(string: segment.text)
+            utterance.voice = voice
+            utterance.rate = rate
+            // Parça bitişinde uygulanacak duraklama (sıradaki parça öncesi)
+            utterance.postUtteranceDelay = segment.pauseAfter
+            segmentOffsets[ObjectIdentifier(utterance)] = segment.offset
+            synthesizer.speak(utterance) // kuyruğa sırayla ekler
+        }
+    }
+
+    func stop() {
+        // Önce durumu temizle, sonra durdur (senkron sinyaller yok sayılsın)
+        segmentOffsets.removeAll()
+        remainingSegments = 0
+        highlightHandler?(nil)
+        highlightHandler = nil
+        finishHandler = nil
+
+        // Kuyrukta parça veya parçalar arası bekleme varsa da durdur
+        synthesizer.stopSpeaking(at: .immediate)
+    }
+
+    // MARK: - Ses ve hız seçimi
+
+    private func resolveVoice(for text: String) -> AVSpeechSynthesisVoice? {
+        // Okuma dili: arayüz dili + metin dili tahmini
+        let langCode = shouldReadAsTurkish(text) ? "tr-TR" : "en-US"
+        let wantedPrefix = String(langCode.prefix(2)) // "tr" veya "en"
+
+        var chosenVoice: AVSpeechSynthesisVoice?
+
+        // 1. Kullanıcının seçtiği özel sesi kullan — ama yalnızca okuma diliyle uyumluysa.
+        //    (Uyumlu değilse Türkçe metni İngilizce sesle okur: "sıkıntı" → "sikinti")
+        if let savedID = UserDefaults.standard.string(forKey: "preferredVoiceIdentifier"),
+           let customVoice = AVSpeechSynthesisVoice(identifier: savedID),
+           customVoice.language.hasPrefix(wantedPrefix) {
+            chosenVoice = customVoice
+        }
+
+        // 2. Uyumlu özel ses yoksa sistemin o dil için önerdiği sesi al (tr-TR / en-US)
+        if chosenVoice == nil {
+            chosenVoice = AVSpeechSynthesisVoice(language: langCode)
+        }
+
+        // 3. O dilde hiç ses yoksa (ör. Türkçe ses indirilmemişse) cihazda yüklü
+        //    en iyi tr/en sesini bul
+        if chosenVoice == nil {
+            let candidates = AVSpeechSynthesisVoice.speechVoices().filter { voice in
+                guard voice.language.hasPrefix(wantedPrefix) else { return false }
+                if #available(iOS 17.0, *) {
+                    if voice.voiceTraits.contains(.isPersonalVoice) { return false }
+                }
+                return true
+            }
+            chosenVoice = candidates.max { qualityRank($0) < qualityRank($1) }
+        }
+
+        if chosenVoice == nil {
+            print("Uyarı: \(langCode) için sesli okuma sesi bulunamadı. Ayarlar > Erişilebilirlik > Konuşma İçeriği > Sesler yolundan indirin.")
+        }
+
+        return chosenVoice
+    }
+
+    private func qualityRank(_ voice: AVSpeechSynthesisVoice) -> Int {
+        switch voice.quality {
+        case .premium: return 3
+        case .enhanced: return 2
+        default: return 1
+        }
+    }
+
+    private func resolveRate() -> Float {
+        let multiplier = UserDefaults.standard.object(forKey: "speechRateMultiplier") as? Double ?? 0.8
+        let scaledRate = AVSpeechUtteranceDefaultSpeechRate * Float(multiplier)
+        return min(max(scaledRate, AVSpeechUtteranceMinimumSpeechRate),
+                   AVSpeechUtteranceMaximumSpeechRate)
+    }
+
+    /// Metnin Türkçe olup olmadığını tahmin eder.
+    /// Arayüz Türkçe ise her zaman Türkçe okunur. Arayüz İngilizce olsa bile
+    /// metinde Türkçe'ye özgü karakterler (ı, İ, ş, ğ) veya yaygın Türkçe
+    /// sözcükler varsa Türkçe ses kullanılır — aksi halde İngilizce ses
+    /// "ı"yı "i", "ş"i "s", "ğ"yi "g" gibi okur.
+    func shouldReadAsTurkish(_ text: String) -> Bool {
+        let uiIsEnglish = UserDefaults.standard.string(forKey: "appLanguage") == "en"
+        // Arayüz Türkçeyse varsayılan okuma dili Türkçedir
+        if !uiIsEnglish { return true }
+
+        // 1. Türkçe'ye özgü güçlü karakterler (İngilizce metinde bulunmaz)
+        if text.contains(where: { "ıİşŞğĞ".contains($0) }) { return true }
+
+        // 2. Güçlü karakter yoksa yaygın Türkçe sözcüklerin sayısına bak
+        let lowered = " \(text.lowercased()) "
+        let turkishWords = [" için ", " ve ", " bir ", " bu ", " ile ", " daha ", " çok ",
+                            " değil ", " nasıl ", " olan ", " olarak ", " sonra ", " önce ",
+                            " ama ", " çünkü ", " gibi ", " kadar ", " şimdi ", " var ", " yok "]
+        let hits = turkishWords.filter { lowered.contains($0) }.count
+        return hits >= 3
+    }
+
+    // MARK: - Noktalama işaretlerine göre parçalama
+
+    /// Metni noktalama işaretlerine göre parçalara böler ve her parça için
+    /// duraklama süresi belirler:
+    /// - Tam durma (0.30 sn): . ! ? …
+    /// - Yarım durma (0.12 sn): , ; :
+    /// - Tire (0.10 sn): – —
+    /// - Satır sonu (\n / \r): PDF'teki görsel satır kırılımlarıdır, duraklama yapılmaz
+    private func splitForSpeech(_ text: String) -> [SpeechSegment] {
+        let ns = text as NSString
+        let length = ns.length
+        guard length > 0 else { return [] }
+
+        var segments: [SpeechSegment] = []
+        var start = 0
+        var index = 0
+
+        func isDigit(_ ch: UInt16) -> Bool { ch >= 48 && ch <= 57 } // 0-9
+
+        while index < length {
+            let ch = ns.character(at: index)
+            var pause: TimeInterval?
+
+            switch ch {
+            case 46, 33, 63, 0x2026: // . (46) ! (33) ? (63) …
+                // Ondalık sayıları bölme: "3.14"
+                let prevDigit = index > 0 && isDigit(ns.character(at: index - 1))
+                let nextDigit = index + 1 < length && isDigit(ns.character(at: index + 1))
+                if !(prevDigit && nextDigit) {
+                    // "..." gibi art arda noktaları tek elipsis duraklaması say
+                    var end = index
+                    if ch == 46 {
+                        while end + 1 < length, ns.character(at: end + 1) == 46 {
+                            end += 1
+                        }
+                    }
+                    if end > index {
+                        index = end
+                        pause = 0.40
+                    } else {
+                        pause = 0.30 // tam durma
+                    }
+                }
+            case 44, 59, 58: // , (44) ; (59) : (58)
+                pause = 0.12 // yarım durma
+            case 0x2013, 0x2014: // – —
+                pause = 0.10
+            default:
+                pause = nil
+            }
+
+            if let pause {
+                if index + 1 > start {
+                    let segmentText = ns.substring(with: NSRange(location: start, length: index + 1 - start))
+                    segments.append(SpeechSegment(text: segmentText, offset: start, pauseAfter: pause))
+                }
+                start = index + 1
+            }
+            index += 1
+        }
+
+        if start < length {
+            let segmentText = ns.substring(from: start)
+            segments.append(SpeechSegment(text: segmentText, offset: start, pauseAfter: 0))
+        }
+
+        // Yalnızca boşluk/atlama karakteri içeren parçaları ele (duraksız okunsun)
+        return segments.filter {
+            !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+    }
+
+    // MARK: - AVSpeechSynthesizerDelegate
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, willSpeakRangeOfSpeechString characterRange: NSRange, utterance: AVSpeechUtterance) {
+        guard let handler = highlightHandler else { return }
+        // Parça içindeki konumu orijinal metne taşı (kelime vurgusu doğru yerde dursun)
+        let base = segmentOffsets[ObjectIdentifier(utterance)] ?? 0
+        handler(NSRange(location: base + characterRange.location, length: characterRange.length))
+    }
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        // Eski bir oturuma ait parça olabilir; yok say
+        guard segmentOffsets.removeValue(forKey: ObjectIdentifier(utterance)) != nil else { return }
+        remainingSegments -= 1
+        if remainingSegments <= 0 {
+            // Tüm metin okundu → vurgulamayı temizle ve bitiş geri çağrısını çalıştır
+            highlightHandler?(nil)
+            highlightHandler = nil
+            let handler = finishHandler
+            finishHandler = nil
+            handler?()
+        }
+        // Parçalar arasında vurgu korunur; bir sonraki parçada kelime kelime güncellenir
+    }
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        // Yalnızca bu oturuma ait bir parça iptal edildiyse temizle
+        guard segmentOffsets.removeValue(forKey: ObjectIdentifier(utterance)) != nil else { return }
+        segmentOffsets.removeAll()
+        remainingSegments = 0
+        highlightHandler?(nil)
+        highlightHandler = nil
+        finishHandler = nil
+    }
+}
