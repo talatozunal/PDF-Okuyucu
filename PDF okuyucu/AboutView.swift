@@ -25,7 +25,7 @@ struct AboutView: View {
                                 .foregroundColor(turquoisePrimary)
                         }
 
-                        Text(isEn ? "PDF Reader" : "PDF Okuyucu")
+                        Text(isEn ? "PDF Reader" : "PDF Okuyucu Duo")
                             .font(.title2.weight(.bold))
 
                         Text(isEn ? "Developer: Dr. Talat Özünal" : "Yapımcı: Dr. Talat Özünal")

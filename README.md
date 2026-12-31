@@ -1,4 +1,4 @@
-# PDF Okuyucu (iOS) — v1.0
+# PDF Okuyucu Duo (iOS) — v1.0
 
 SwiftUI + PDFKit ile geliştirilmiş, Türkçe sesli okuma ve OCR destekli iPhone PDF okuyucu.
 Tüm veriler (belgeler, yer imleri, klasörler, okuma konumları) cihazda tutulur; konum ayrıca iCloud KVS ile eşitlenir.

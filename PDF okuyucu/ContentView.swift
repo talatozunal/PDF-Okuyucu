@@ -100,7 +100,7 @@ struct ContentView: View {
                     // ORTA: Uygulama Başlığı
                     HStack(spacing: 6) {
                         Image(systemName: "doc.richtext.fill")
-                        Text(isEn ? "PDF Reader" : "PDF Okuyucu")
+                        Text(isEn ? "PDF Reader" : "PDF Okuyucu Duo")
                     }
                     .font(.headline.weight(.bold))
                     .foregroundColor(.white)

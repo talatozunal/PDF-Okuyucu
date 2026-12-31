@@ -3,7 +3,7 @@
 ## 1. Apple Developer Portal (yükleme öncesi zorunlu)
 1. **App ID**: `talatev.pdf.okuyucu.PDF-okuyucu` (Bundle ID projeyle birebir aynı olmalı).
 2. **Capabilities**: `iCloud` → **Key-value storage** açılmalı.
-   - `PDF Okuyucu.entitlements` içindeki `com.apple.developer.ubiquity-kvstore-identifier` anahtarı bu olmadan Archive/Upload sırasında reddedilir.
+   - `PDF Okuyucu Duo.entitlements` içindeki `com.apple.developer.ubiquity-kvstore-identifier` anahtarı bu olmadan Archive/Upload sırasında reddedilir.
    - iCloud yalnızca okuma konumunu kullanıcı kendi iCloud'unda tutar; herhangi bir sunucuya veri gönderilmez.
 3. **Signing**: Xcode → Target → Signing & Capabilities → Team: `9E2L8395Y8` (Automatic).
 4. **Version / Build**: `MARKETING_VERSION = 1.0`, `CURRENT_PROJECT_VERSION = 1` (sonraki yüklemelerde build numarasını artırın).
@@ -13,7 +13,7 @@
 | Kontrol | Durum |
 |---|---|
 | Özel `Info.plist` bağlı (`INFOPLIST_FILE`) | ✅ |
-| `CFBundleDisplayName` = `PDF Okuyucu`, `CFBundleDevelopmentRegion` = `tr` | ✅ |
+| `CFBundleDisplayName` = `PDF Okuyucu Duo`, `CFBundleDevelopmentRegion` = `tr` | ✅ |
 | `UISupportsDocumentBrowser` + `com.adobe.pdf` (Dosyalar uygulamasına entegre) | ✅ |
 | `PrivacyInfo.xcprivacy` (UserDefaults `CA92.1`, izleme yok, veri toplama yok) | ✅ |
 | `ITSAppUsesNonExemptEncryption = false` (şifreleme beyanı otomatik geçilir) | ✅ |
@@ -25,7 +25,7 @@
 
 | Alan | Önerilen değer |
 |---|---|
-| **App Name** | `PDF Okuyucu` (alersa `PDF Okuyucu Sesli`) |
+| **App Name** | `PDF Okuyucu Duo` (alersa `PDF Okuyucu Duo Sesli`) |
 | **Subtitle** (30 karakter) | `Sesli okuma, OCR, bölümler` |
 | **Promotional Text** (170) | `PDF'lerinizi Türkçe sesli dinleyin, taranmış sayfaları OCR ile okutun, bölümler ve klasörlerle düzenleyin. Tüm veriler cihazınızda kalır.` |
 | **Primary Category** | Kitaplar (Books) |
@@ -38,7 +38,7 @@
 
 ### Açıklama (Türkçe)
 ```
-PDF Okuyucu, PDF belgelerini okumak ve sesli dinlemek için tasarlanmış, tamamen yerel çalışan bir iOS uygulamasıdır.
+PDF Okuyucu Duo, PDF belgelerini okumak ve sesli dinlemek için tasarlanmış, tamamen yerel çalışan bir iOS uygulamasıdır.
 
 ÖNE ÇIKAN ÖZELLİKLER
 
