@@ -34,9 +34,12 @@ final class SpeechService: NSObject, AVSpeechSynthesizerDelegate {
 
         synthesizer.stopSpeaking(at: .immediate)
 
-        // Gerçek iPhone cihazlarda sessiz modda bile ses çıkmasını sağlar
+        // Kullanıcı tercihine göre arka plan modu ayarlıyoruz
+        let enableBackground = UserDefaults.standard.bool(forKey: "enableBackgroundSpeech")
+        let audioCategory: AVAudioSession.Category = enableBackground ? .playback : .ambient
+        let audioMode: AVAudioSession.Mode = enableBackground ? .spokenAudio : .default
         do {
-            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: .duckOthers)
+            try AVAudioSession.sharedInstance().setCategory(audioCategory, mode: audioMode, options: .duckOthers)
             try AVAudioSession.sharedInstance().setActive(true)
         } catch {
             print("Ses oturumu başlatılamadı: \(error.localizedDescription)")

@@ -5,6 +5,8 @@ struct VoiceSettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("appLanguage") private var appLanguage: AppLanguage = .turkish
     @AppStorage("speechRateMultiplier") private var speechRate: Double = 0.8
+    // Arka plan sesiEnabled storage
+    @AppStorage("enableBackgroundSpeech") private var enableBackgroundSpeech: Bool = false
 
     @State private var turkishVoices: [AVSpeechSynthesisVoice] = []
     @State private var englishVoices: [AVSpeechSynthesisVoice] = []
@@ -13,6 +15,17 @@ struct VoiceSettingsView: View {
     var body: some View {
         NavigationView {
             List {
+                // 0. Arka Plan Çalması Seçeneği (iOS 16.1.1+'de ses arka planda devam eder)
+                Section {
+                    Toggle(appLanguage == .turkish ? "Arka Plan Çalması" : "Background Speech", isOn: $enableBackgroundSpeech)
+                        .toggleStyle(.switch)
+                        .font(.subheadline)
+                        .opacity(enableBackgroundSpeech ? 1 : 0.7)
+                        .disabled(false)
+                } header: {
+                    Text(appLanguage == .turkish ? "Ekstra Ayarlar" : "Extra Settings")
+                }
+
                 // 1. Uygulama ve Okuma Dili Seçici
                 Section(appLanguage == .turkish ? "Uygulama ve Okuma Dili" : "App & Reading Language") {
                     Picker(appLanguage == .turkish ? "Dil" : "Language", selection: $appLanguage) {
