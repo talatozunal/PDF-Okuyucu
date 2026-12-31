@@ -76,7 +76,7 @@
 			fileSystemSynchronizedGroups = (
 				EBD47A9030B6324000C90017 /* PDF okuyucu */,
 			);
-			name = "PDF okuyucu";
+			name = "PDF okuyucu Duo";
 			packageProductDependencies = (
 			);
 			productName = "PDF okuyucu";
