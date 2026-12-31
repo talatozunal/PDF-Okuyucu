@@ -1,6 +1,9 @@
 # PDF Okuyucu Duo (iOS) — v1.0
 
-SwiftUI + PDFKit ile geliştirilmiş, Türkçe sesli okuma ve OCR destekli iPhone PDF okuyucu.
+SwiftUI + PDFKit ile geliştirilmiş, **ikili dil (Türkçe + İngilizce) sesli okuma** ve OCR destekli iPhone PDF okuyucu.
+
+**ÖNE ÇIKAN: İki Dil Desteği!**  
+Uygulama dili (UI) Türkçe ise metin Türkçe, İngilizce ise metin İngilizce olarak seslendirilir. Metin Türkçe kelime içeriyorsa otomatik Türkçe, İngilizce kelime içeriyorsa İngilizce olarak okunur.
 Tüm veriler (belgeler, yer imleri, klasörler, okuma konumları) cihazda tutulur; konum ayrıca iCloud KVS ile eşitlenir.
 
 ## Özellikler
@@ -13,6 +16,7 @@ Tüm veriler (belgeler, yer imleri, klasörler, okuma konumları) cihazda tutulu
 - Okuma konumunu hatırlama (yerel + iCloud)
 
 ### Sesli okuma
+- **İki dil desteği:** Uygulama dili (UI) Türkçe ise metin Türkçe, İngilizce ise metin İngilizce olarak seslendirilir
 - `AVSpeechSynthesizer` ile Türkçe / İngilizce seslendirme, ses ve hız ayarları
 - Noktalama tabanlı doğal duraklamalar; PDF satır kırılımlarında duraksama yapılmaz
 - Türkçe diksiyon normalizasyonu: sayılar, sıra sayıları, yüzdeler, ondalıklar, kısaltmalar ve semboller konuşma diline çevrilir
