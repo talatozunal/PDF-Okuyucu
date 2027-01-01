@@ -37,42 +37,50 @@
 | **Support URL** | GitHub repo adresi |
 | **Privacy Policy URL** | "Veri toplanmaz" seçilirse zorunlu değil; yine de bir URL yayınlamanız önerilir |
 
-### Açıklama (Türkçe)
+### Açıklama (Türkçe) — 4000 karakter sınırı
 ```
-PDF Okuyucu Duo, PDF belgelerini okumak ve sesli dinlemek için tasarlanmış, tamamen yerel çalışan bir iOS uygulamasıdır.
+PDF Okuyucu Duo, PDF belgelerini okumak ve sesli dinlemek için tasarlanmış, tamamen cihazınızda çalışan bir iPhone ve iPad okuyucusudur. Hesap, abonelik veya internet bağlantısı gerektirmez.
+
+İlk açılışta paket içindeki örnek Türkçe ve İngilizce PDF'ler otomatik olarak belge listesine eklenir; uygulamayı hemen deneyebilirsiniz.
 
 ÖNE ÇIKAN ÖZELLİKLER
 
-• Türkçe sesli okuma: AVSpeechSynthesizer ile doğal Türkçe telaffuz, ayarlanabilir ses ve hız, noktalama tabanlı duraklamalar.
-• Akıllı diksiyon: Sayılar, sıra sayıları, yüzdeler, ondalıklar, tarihler ve kısaltmalar konuşma diline çevrilir.
-• Kelime kelime sarı vurgu: Okunan kelime doğrudan PDF sayfası üzerinde sarıyla vurgulanır (dosyaya kaydedilmez).
-• Otomatik OCR: Metin katmanı olmayan taranmış sayfalar Vision ile Türkçe/İngilizce taranıp seslendirilir.
-• Bölümler: Bölüm başlıkları otomatik bulunur; bölüm bölüm veya tüm kitabı baştan sona dinleyebilirsiniz.
-• Klasörler: Sabit "Tümü" ve sınırsız özel klasörle kitaplığınızı düzenleyin.
-• Okuma konumu: Kaldığınız sayfayı hatırlar, yerel olarak ve iCloud ile eşitler.
-• Arama, yer imleri, "Sayfaya Git", gece/sepya modu, Dosyalar uygulamasıyla entegrasyon.
+• Doğal Türkçe ve İngilizce sesli okuma: Metnin dilini otomatik algılar; ayarlanabilir ses ve okuma hızı, noktalama tabanlı duraklamalar sunar.
+• Akıllı diksiyon: Sayılar, sıra sayıları, yüzdeler, ondalıklar, tarihler ve kısaltmalar konuşma diline çevrilir; satır kırılımlarında gereksiz duraklama yapılmaz.
+• Sayfa üstü sarı kelime vurgusu: Okunan kelime doğrudan PDF sayfası üzerinde sarıyla vurgulanır; dosyaya kaydedilmez.
+• Sessiz modda ve arka planda ses: Cihazın sessiz anahtarı kapalıyken de müzik/video uygulamaları gibi seslendirme devam eder; isterseniz ayarlardan kapatabilirsiniz.
+• Otomatik OCR: Metin katmanı olmayan taranmış sayfalar Apple Vision ile Türkçe/İngilizce taranıp okunur.
+• Bölümler: Bölüm başlıkları otomatik bulunup önbelleğe alınır; "Bölümleri Aç & Oku" veya "Tamamını Oku" ile dinleyebilirsiniz.
+• Klasörler: Sabit "Tümü" görünümü ve sınırsız özel klasörle kitaplığınızı düzenleyin.
+• Paylaşım: Açık PDF'i AirDrop, Dosyalar, Mesajlar veya Mail ile paylaşın.
+• Okuma konumu: Kaldığınız sayfayı hatırlar, yerel olarak saklar ve iCloud ile eşitler.
+• Okuma araçları: Normal / Sepya / Gece modları, belge içi arama, yer imleri, "Başa Dön", "Sayfaya Git", sayfa küçük resimleri ve Dosyalar uygulamasıyla entegrasyon.
 
 GİZLİLİK
-Belgeleriniz, yer imleriniz ve okuma geçmişiniz yalnızca cihazınızda saklanır. Reklam, analiz veya üçüncü taraf sunucu yoktur; internet bağlantısı gerekmez.
+Belgeleriniz, yer imleriniz, klasörleriniz ve okuma geçmişiniz yalnızca cihazınızda kalır. Reklam, analiz veya üçüncü taraf sunucu yoktur.
 ```
 
-### Description (English)
+### Description (English) — 4000 character limit
 ```
-PDF Reader is an offline-first iOS app for reading and listening to PDF documents.
+PDF Okuyucu Duo is an offline-first iPhone and iPad reader for reading and listening to PDF documents. No account, subscription or internet connection required.
+
+Sample Turkish and English PDFs are added to your library automatically on first launch, so you can try every feature right away.
 
 HIGHLIGHTS
 
-• Turkish & English text-to-speech with adjustable voice, speed and punctuation-aware pauses.
-• Natural diction: numbers, ordinals, percentages, decimals and abbreviations are spoken naturally.
-• Live word highlighting directly on the PDF page (temporary, never written to the file).
-• Automatic OCR for scanned pages using Apple Vision (Turkish / English).
-• Automatic chapter detection; listen chapter by chapter or read the whole book aloud.
-• Unlimited custom folders plus an always-available "All" view.
-• Remembers your reading position locally and syncs via iCloud Key-Value Storage.
-• Search, bookmarks, Go to Page, night/sepia themes and Files app integration.
+• Natural Turkish & English text-to-speech: automatically detects the language of the text, with adjustable voice, reading speed and punctuation-aware pauses.
+• Smart diction: numbers, ordinals, percentages, decimals, dates and abbreviations are spoken naturally, without pauses at PDF line breaks.
+• Live yellow word highlighting directly on the PDF page (temporary, never written to the file).
+• Plays in Silent mode and in the background: like music or video apps, audio continues even when the ring/silent switch is off; can be turned off in settings.
+• Automatic OCR: scanned pages without a text layer are recognized and read aloud with Apple Vision (Turkish / English).
+• Chapters: chapter headings are detected automatically and cached; listen chapter by chapter or play the whole book.
+• Folders: an always-available "All" view plus unlimited custom folders to organize your library.
+• Sharing: export and share the open PDF via AirDrop, Files, Messages or Mail.
+• Reading position: remembers the page where you left off, stored locally and synced via iCloud.
+• Reading tools: Normal / Sepia / Night themes, in-document search, bookmarks, Back to Start, Go to Page, page thumbnails and Files app integration.
 
 PRIVACY
-Your documents, bookmarks and reading history stay on your device. No ads, analytics, accounts or third-party servers; works completely offline.
+Your documents, bookmarks, folders and reading history stay on your device. No ads, analytics, accounts or third-party servers.
 ```
 
 ### Sürüm notları (What's New — 1.0)
