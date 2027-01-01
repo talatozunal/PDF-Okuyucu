@@ -20,6 +20,7 @@
 | iCloud entitlements bağlı (`CODE_SIGN_ENTITLEMENTS`) | ✅ |
 | App Icon 1024×1024 PNG, alpha yok | ✅ |
 | Minimum iOS 16.1.1, iPhone + iPad | ✅ |
+| `UISupportedInterfaceOrientations` + `~ipad`: 4 yönün tamamı (iPad multitasking) | ✅ |
 
 ## 3. App Store Connect alanları
 
