@@ -33,7 +33,7 @@
 | **Secondary Category** | Üretkenlik (Productivity) |
 | **Age Rating** | 4+ |
 | **Copyright** | `2026 talatozunal` |
-| **Keywords** (100, boşluksuz) | `pdf,okuyucu,sesli,tts,ocr,kitap,belge,reader,sesliokuma,bolum` |
+| **Keywords** (100 karakter, virgülle ayrılmış, boşluksuz; uygulama adı ve alt başlıktaki kelimeler tekrarlanmaz) | TR: `tts,kitap,seslendirme,dinle,e-kitap,tarama,vurgu,klasor,yerimleri,arama,gece,sepya,belge,icloud` (95)<br>EN: `tts,audiobook,listen,book,scan,highlight,bookmarks,folders,search,night,offline,reader,document` (95) |
 | **Support URL** | GitHub repo adresi |
 | **Privacy Policy URL** | "Veri toplanmaz" seçilirse zorunlu değil; yine de bir URL yayınlamanız önerilir |
 
