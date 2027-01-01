@@ -18,7 +18,7 @@ BT /F1 12 Tf 100 750 Td (PDF Okuyucu Uygulamasi) Tj ET
 BT /F1 12 Tf 115 750 Td (Turkce sesli okuma desteklenir) Tj ET
 BT /F1 12 Tf 130 750 Td (Kelime vurgulama aktif) Tj ET
 BT /F1 12 Tf 145 750 Td (OCR taramasi aktif) Tj ET
-BT /F1 12 Tf 160 750 Td (Bölum tespiti aktif) Tj ET
+BT /F1 12 Tf 160 750 Td (Bölüm tespiti aktif) Tj ET
 BT /F1 12 Tf 175 750 Td (Kisiselestirilebilir klasorler) Tj ET
 BT /F1 12 Tf 190 750 Td (iCloud senkronizasyonu) Tj ET
 BT /F1 12 Tf 205 750 Td (Arama ve yer imleri) Tj ETendstream
@@ -33,4 +33,5 @@ xref
 0000000680 00000 n 
 0000000700 00000 n 
 startxref
-700%%%%EOF
+700
+%%%%EOF
