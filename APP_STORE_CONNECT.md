@@ -100,8 +100,25 @@ alt çubukla sayfa gezinmeyi deneyebilirsiniz.
 - Önerilen akış: Belge listesi (demo PDF'lerle) → okuyucu + sarı vurgu → bölüm ekranı → OCR sonucu → gece modu → klasörler.
 - Simülatörden alınabilir: `xcrun simctl io <device> screenshot <dosya.png>`.
 
-## 6. Yayın öncesi son kontrol
+## 6. SDK sürümü (ITMS-90725) — Nisan 2027
+Bu proje şu an **Xcode 26.2 / iOS 26.2 SDK** ile derleniyor. App Store Connect'in gönderdiği
+"SDK version issue" mesajı **önceden bildirimdir, reddedilme değildir**: Nisan 2027'ye kadar
+26.2 SDK ile yükleme kabul edilir. **Nisan 2027'den itibaren** yeni yüklemeler için
+**iOS 27 SDK (Xcode 27+)** zorunludur (ayrıca deployment target ≥ iOS 15).
+
+Yapılacaklar:
+1. macOS Tahoe 26.6+ ve Apple silicon Mac üzerine Xcode 27 kur (`xcode-select -s`).
+2. Eski archive'ı yeniden yüklemeyin; **Xcode 27 ile yeni bir Archive** alın.
+3. Doğrulama: `xcrun --sdk iphoneos --show-sdk-version` → `27.x`,
+   archive içindeki `Info.plist` → `DTSDKName = iphoneos27.x`.
+4. Build numarasını artırıp yükleyin.
+
+Proje bu geçiş için hazır: deployment target `16.1.1` (≥ 15), `UILaunchScreen` tanımlı,
+SwiftUI `@main App` ile UIScene yaşam döngüsü etkin.
+
+## 7. Yayın öncesi son kontrol
 - [ ] Apple Developer Portal'da iCloud Key-value storage açıldı
+- [ ] Nisan 2027 öncesi Xcode 27 / iOS 27 SDK ile yeni archive alındı
 - [ ] `Product → Archive` ve `Validate App` hatasız
 - [ ] Gerçek iPhone'da Türkçe ses + sarı vurgu + OCR denendi
 - [ ] Ekran görüntüleri ve App Privacy anketi dolduruldu
