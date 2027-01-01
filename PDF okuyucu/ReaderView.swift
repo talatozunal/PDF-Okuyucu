@@ -1,6 +1,7 @@
 import SwiftUI
 import PDFKit
 import AVFoundation
+import UIKit
 
 struct ReaderView: View {
     let url: URL
@@ -53,7 +54,6 @@ struct ReaderView: View {
     // Kapatılan bölüm bildirimleri (kitap adına göre kalıcı)
     @AppStorage("chapterHintHiddenBooks") private var chapterHintHiddenBooks = ""
     @State private var shareURL: URL?
-    @State private var showShare = false
 
     @State private var errorMessage: String?
 
@@ -150,6 +150,9 @@ struct ReaderView: View {
         }
         .sheet(isPresented: $showOCR) {
             OCRResultView(text: $ocrText, isRunning: isOCRRunning)
+        }
+        .sheet(item: $shareURL) { fileURL in
+            ShareSheet(items: [fileURL])
         }
     }
 
@@ -726,9 +729,10 @@ struct ReaderView: View {
         let baseName = url.deletingPathExtension().lastPathComponent
         let exportURL = FileManager.default.temporaryDirectory
             .appendingPathComponent("\(baseName)-isaretli.pdf")
+        // Önceki dışa aktarım dosyası varsa kaldır (PDFKit üzerine yazamayabilir)
+        try? FileManager.default.removeItem(at: exportURL)
         if document.write(to: exportURL) {
             shareURL = exportURL
-            showShare = true
         } else {
             errorMessage = "PDF dışa aktarılamadı."
         }
@@ -988,4 +992,15 @@ struct TopBarButton: Identifiable {
     let icon: String
     let label: String
     let action: () -> Void
+}
+
+// MARK: - Paylaşım Sayfası (AirDrop, Dosyalar, Mesajlar vb.)
+private struct ShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
