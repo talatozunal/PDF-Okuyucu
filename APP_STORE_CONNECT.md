@@ -82,9 +82,10 @@ Your documents, bookmarks and reading history stay on your device. No ads, analy
 ### App Review için özel not
 ```
 Uygulama hesap, giriş veya abonelik gerektirmez; incelenen herhangi bir PDF ile doğrulanabilir.
-Dosyalar uygulamasından bir PDF seçip açın → "Seslendir" ile sesli okumayı ve sarı kelime vurgusunu,
-"OCR" ile taranmış sayfa taramasını, alt çubukla sayfa gezinmeyi deneyebilirsiniz.
-PDF içeriği tamamen kullanıcı tarafından sağlanır; uygulama demosu için örnek dosya paketlenmez.
+Uygulama ilk açıldığında paket içindeki `Demo Turkish.pdf` ve `Demo English.pdf` otomatik olarak
+belge listesine eklenir; inceleme için bu dosyaları doğrudan açabilirsiniz.
+"Seslendir" ile sesli okumayı ve sarı kelime vurgusunu, "OCR" ile taranmış sayfa taramasını,
+alt çubukla sayfa gezinmeyi deneyebilirsiniz.
 ```
 
 ## 4. App Privacy anketi (App Store Connect)
@@ -93,8 +94,10 @@ PDF içeriği tamamen kullanıcı tarafından sağlanır; uygulama demosu için 
 - **Third-party SDK**: Yok (yalnızca Apple yerel framework'leri: PDFKit, Vision, AVFoundation, SwiftUI)
 
 ## 5. Ekran görüntüleri
-- Zorunlu: **6.9" iPhone** (iPhone 16 Pro Max / 17 Pro Max), 1320×2868 px PNG; 6.5" otomatik ölçeklenir.
-- Önerilen akış: Belge listesi → okuyucu + sarı vurgu → bölüm ekranı → OCR sonucu → gece modu → klasörler.
+- **iPhone 17 Pro (1206×2622 px, 6.3" Dynamic Island / medium display) yeterlidir.** Apple'ın zorunlu tek iPhone yuvası budur; App Store Connect diğer iPhone boyutlarına otomatik ölçekler. 1320×2868 (6.9" Pro Max) artık zorunlu değil, isteğe bağlıdır.
+- **iPad desteği etkin olduğu için** ayrıca en az bir **13" iPad** ekran görüntüsü gerekir (2064×2752 px PNG; 12.9" 2048×2732 de kabul edilir).
+- Format: PNG/JPEG, alpha (şeffaflık) yok; en az 1, en fazla 10 görüntü.
+- Önerilen akış: Belge listesi (demo PDF'lerle) → okuyucu + sarı vurgu → bölüm ekranı → OCR sonucu → gece modu → klasörler.
 - Simülatörden alınabilir: `xcrun simctl io <device> screenshot <dosya.png>`.
 
 ## 6. Yayın öncesi son kontrol
