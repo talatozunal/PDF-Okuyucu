@@ -23,6 +23,7 @@ Tüm veriler (belgeler, yer imleri, klasörler, okuma konumları) cihazda tutulu
 - Okunan kelime **PDF sayfası üzerinde sarı** olarak vurgulanır (geçici, dosyaya kaydedilmez)
 - Metin katmanı olmayan taranmış sayfalarda Vision OCR ile otomatik okuma
 - "Bölümleri Aç & Oku", "Tamamını Oku"; sayfa değiştiğinde eski ses kesilir ve yeni sayfadan devam eder
+- **Sessiz modda ve arka planda ses:** Varsayılan `AVAudioSession.Category.playback` kullanılır (YouTube / müzik uygulamaları gibi); cihazın yanındaki Ring/Silent anahtarı kapalıyken de seslendirme devam eder. Ses ayarlarındaki **Arka Plan Çalması** kapatılırsa `.ambient` kullanılır ve sessiz anahtar sesi keser.
 
 ### Bölümler ve klasörler
 - Otomatik bölüm başlığı tespiti ve kalıcı önbellek
@@ -42,9 +43,13 @@ Tüm veriler (belgeler, yer imleri, klasörler, okuma konumları) cihazda tutulu
 Komut satırıyla doğrulama:
 
 ```bash
-xcodebuild -project "PDF okuyucu.xcodeproj" -scheme "PDF okuyucu" \
+xcodebuild -project "PDF okuyucu.xcodeproj" -scheme "PDF okuyucu Duo" \
   -destination 'generic/platform=iOS Simulator' -configuration Debug build
 ```
+
+## Demo PDF'ler
+Uygulama paketinde `Demo Turkish.pdf` (Türkçe) ve `Demo English.pdf` (İngilizce) bulunur.
+İlk açılışta `DocumentStore` bu dosyaları uygulamanın `Documents` klasörüne kopyalayıp "Tüm Belgeler" listesine ekler; böylece ek dosya içe aktarmadan sesli okuma ve sarı kelime vurgusu denenebilir. Kullanıcı bir demo dosyasını sildiğinde bir daha otomatik eklenmez.
 
 ## Yapı
 | Dosya | Görev |

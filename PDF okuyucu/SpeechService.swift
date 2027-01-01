@@ -34,8 +34,11 @@ final class SpeechService: NSObject, AVSpeechSynthesizerDelegate {
 
         synthesizer.stopSpeaking(at: .immediate)
 
-        // Kullanıcı tercihine göre arka plan modu ayarlıyoruz
-        let enableBackground = UserDefaults.standard.bool(forKey: "enableBackgroundSpeech")
+        // Kullanıcı tercihine göre ses oturumu kategorisi seçilir.
+        // Varsayılan .playback: YouTube/müzik uygulamaları gibi sessiz modda
+        // (Ring/Silent switch kapalıyken) ve arka planda ses çalmaya devam eder.
+        // .ambient seçilirse cihazın sessiz anahtarı sesi keser.
+        let enableBackground = UserDefaults.standard.object(forKey: "enableBackgroundSpeech") as? Bool ?? true
         let audioCategory: AVAudioSession.Category = enableBackground ? .playback : .ambient
         let audioMode: AVAudioSession.Mode = enableBackground ? .spokenAudio : .default
         do {

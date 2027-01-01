@@ -9,6 +9,7 @@ final class DocumentStore: ObservableObject {
 
     private let storageKey = "pdfReader.recentDocuments"
     private let foldersKey = "pdfReader.customFolders"
+    private let seededDemosKey = "pdfReader.seededBundledDemos"
 
     init() {
         load()
@@ -22,6 +23,87 @@ final class DocumentStore: ObservableObject {
             }
             save()
         }
+        seedBundledDemos()
+    }
+
+    // Uygulama paketine eklenen demo PDF'ler "Son Belgeler" listesine otomatik
+    // girmez. İlk açılışta bunları uygulamanın Documents klasörüne kopyalayıp
+    // kütüphaneye kaydederiz; kullanıcı silerse bir daha geri gelmez.
+    private func seedBundledDemos() {
+        var seeded = Set(UserDefaults.standard.array(forKey: seededDemosKey) as? [String] ?? [])
+        var added = false
+
+        for (name, sourceURL) in bundledPDFs() {
+            guard !seeded.contains(name) else { continue }
+
+            let destinationURL = appDocumentsDirectory.appendingPathComponent(name)
+            do {
+                if FileManager.default.fileExists(atPath: destinationURL.path) {
+                    let srcSize = try sourceURL.resourceValues(forKeys: [.fileSizeKey]).fileSize
+                    let dstSize = try destinationURL.resourceValues(forKeys: [.fileSizeKey]).fileSize
+                    // Önceki testlerden kalan boş/eksik kopya varsa güncel sürümle değiştir
+                    if srcSize != dstSize {
+                        try FileManager.default.removeItem(at: destinationURL)
+                        try FileManager.default.copyItem(at: sourceURL, to: destinationURL)
+                    }
+                } else {
+                    try FileManager.default.copyItem(at: sourceURL, to: destinationURL)
+                }
+            } catch {
+                print("Demo PDF kopyalanamadı (\(name)): \(error.localizedDescription)")
+                continue
+            }
+
+            let existing = recents.first(where: { $0.name == name })
+            recents.removeAll { $0.name == name }
+            recents.insert(
+                RecentDocument(
+                    name: name,
+                    bookmarkData: Data(),
+                    lastOpened: existing?.lastOpened ?? Date(),
+                    folder: existing?.folder,
+                    lastPage: existing?.lastPage
+                ),
+                at: 0
+            )
+            seeded.insert(name)
+            added = true
+        }
+
+        if added {
+            save()
+            UserDefaults.standard.set(Array(seeded), forKey: seededDemosKey)
+        }
+    }
+
+    /// Paket kökü ve .lproj klasörlerindeki PDF'leri bulur (aynı adı tekrarlamaz).
+    private func bundledPDFs() -> [(name: String, url: URL)] {
+        let root = Bundle.main.bundleURL
+        let fm = FileManager.default
+        var directories = [root]
+        if let contents = try? fm.contentsOfDirectory(
+            at: root,
+            includingPropertiesForKeys: [.isDirectoryKey],
+            options: [.skipsHiddenFiles]
+        ) {
+            directories += contents.filter { $0.pathExtension.lowercased() == "lproj" }
+        }
+
+        var found: [String: URL] = [:]
+        for directory in directories {
+            guard let files = try? fm.contentsOfDirectory(
+                at: directory,
+                includingPropertiesForKeys: nil,
+                options: [.skipsHiddenFiles]
+            ) else { continue }
+            for file in files where file.pathExtension.lowercased() == "pdf" {
+                // Kök klasördeki dosya .lproj içindeki kopyaya tercih edilir
+                if found[file.lastPathComponent] == nil || directory == root {
+                    found[file.lastPathComponent] = file
+                }
+            }
+        }
+        return found.map { (name: $0.key, url: $0.value) }.sorted { $0.name < $1.name }
     }
 
     // Uygulamanın kendi güvenli Documents klasörü

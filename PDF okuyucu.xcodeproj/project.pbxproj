@@ -7,16 +7,16 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		EBD47A8E30B6324000C90017 /* PDF okuyucu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "PDF okuyucu.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		EBD47A8E30B6324000C90017 /* PDF okuyucu Duo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "PDF okuyucu Duo.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		EBD47AF830B633A500C90017 /* Exceptions for "PDF okuyucu" folder in "PDF okuyucu" target */ = {
+		EBD47AF830B633A500C90017 /* Exceptions for "PDF okuyucu" folder in "PDF okuyucu Duo" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = EBD47A8D30B6324000C90017 /* PDF okuyucu */;
+			target = EBD47A8D30B6324000C90017 /* PDF okuyucu Duo */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -24,7 +24,7 @@
 		EBD47A9030B6324000C90017 /* PDF okuyucu */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				EBD47AF830B633A500C90017 /* Exceptions for "PDF okuyucu" folder in "PDF okuyucu" target */,
+				EBD47AF830B633A500C90017 /* Exceptions for "PDF okuyucu" folder in "PDF okuyucu Duo" target */,
 			);
 			path = "PDF okuyucu";
 			sourceTree = "<group>";
@@ -53,7 +53,7 @@
 		EBD47A8F30B6324000C90017 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				EBD47A8E30B6324000C90017 /* PDF okuyucu.app */,
+				EBD47A8E30B6324000C90017 /* PDF okuyucu Duo.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -61,9 +61,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		EBD47A8D30B6324000C90017 /* PDF okuyucu */ = {
+		EBD47A8D30B6324000C90017 /* PDF okuyucu Duo */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = EBD47A9930B6324000C90017 /* Build configuration list for PBXNativeTarget "PDF okuyucu" */;
+			buildConfigurationList = EBD47A9930B6324000C90017 /* Build configuration list for PBXNativeTarget "PDF okuyucu Duo" */;
 			buildPhases = (
 				EBD47A8A30B6324000C90017 /* Sources */,
 				EBD47A8B30B6324000C90017 /* Frameworks */,
@@ -80,7 +80,7 @@
 			packageProductDependencies = (
 			);
 			productName = "PDF okuyucu";
-			productReference = EBD47A8E30B6324000C90017 /* PDF okuyucu.app */;
+			productReference = EBD47A8E30B6324000C90017 /* PDF okuyucu Duo.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -112,7 +112,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				EBD47A8D30B6324000C90017 /* PDF okuyucu */,
+				EBD47A8D30B6324000C90017 /* PDF okuyucu Duo */,
 			);
 		};
 /* End PBXProject section */
@@ -341,7 +341,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		EBD47A9930B6324000C90017 /* Build configuration list for PBXNativeTarget "PDF okuyucu" */ = {
+		EBD47A9930B6324000C90017 /* Build configuration list for PBXNativeTarget "PDF okuyucu Duo" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				EBD47A9A30B6324000C90017 /* Debug */,

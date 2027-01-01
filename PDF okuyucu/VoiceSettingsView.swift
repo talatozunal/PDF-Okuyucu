@@ -5,8 +5,8 @@ struct VoiceSettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("appLanguage") private var appLanguage: AppLanguage = .turkish
     @AppStorage("speechRateMultiplier") private var speechRate: Double = 0.8
-    // Arka plan sesiEnabled storage
-    @AppStorage("enableBackgroundSpeech") private var enableBackgroundSpeech: Bool = false
+    // Sessiz modda ve arka planda seslendirme (.playback kategorisi) — varsayılan açık
+    @AppStorage("enableBackgroundSpeech") private var enableBackgroundSpeech: Bool = true
 
     @State private var turkishVoices: [AVSpeechSynthesisVoice] = []
     @State private var englishVoices: [AVSpeechSynthesisVoice] = []
@@ -24,6 +24,10 @@ struct VoiceSettingsView: View {
                         .disabled(false)
                 } header: {
                     Text(appLanguage == .turkish ? "Ekstra Ayarlar" : "Extra Settings")
+                } footer: {
+                    Text(appLanguage == .turkish
+                         ? "Açıkken YouTube gibi sessiz modda ve arka planda okumaya devam eder (.playback). Kapatılırsa cihazın sessiz anahtarı sesi keser (.ambient)."
+                         : "When on, reading continues in Silent mode and in the background, like YouTube (.playback). When off, the device's ringer switch silences speech (.ambient).")
                 }
 
                 // 1. Uygulama ve Okuma Dili Seçici
