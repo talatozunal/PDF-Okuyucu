@@ -28,7 +28,7 @@
 |---|---|
 | **App Name** | `PDF Okuyucu Duo` (alersa `PDF Okuyucu Duo Sesli`) |
 | **Subtitle** (30 karakter) | `Sesli okuma, OCR, bölümler` |
-| **Promotional Text** (170) | `PDF'lerinizi Türkçe sesli dinleyin, taranmış sayfaları OCR ile okutun, bölümler ve klasörlerle düzenleyin. Tüm veriler cihazınızda kalır.` |
+| **Promotional Text** (170, isteğe bağlı; yeni sürüm göndermeden dilediğiniz zaman değiştirilebilir) | TR: `Türkçe ve İngilizce sesli okuma, sayfa üstü sarı kelime vurgusu, OCR, bölümler ve özel klasörler. İlk açılışta demo PDF'ler hazır; tüm veriler cihazınızda kalır.` (161)<br>EN: `Turkish & English read-aloud with live yellow word highlighting, OCR, chapters and custom folders. Demo PDFs included on first launch; everything stays on your device.` (167) |
 | **Primary Category** | Kitaplar (Books) |
 | **Secondary Category** | Üretkenlik (Productivity) |
 | **Age Rating** | 4+ |
