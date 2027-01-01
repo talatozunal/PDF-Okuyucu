@@ -88,13 +88,47 @@ Your documents, bookmarks, folders and reading history stay on your device. No a
 İlk sürüm: Türkçe/İngilizce sesli okuma, sayfa üstü sarı kelime vurgusu, otomatik OCR, bölüm tespiti, özel klasörler, arama, yer imleri ve iCloud konum eşitleme.
 ```
 
-### App Review için özel not
+### App Review için özel not (Review Information / Notes for Review)
 ```
-Uygulama hesap, giriş veya abonelik gerektirmez; incelenen herhangi bir PDF ile doğrulanabilir.
-Uygulama ilk açıldığında paket içindeki `Demo Turkish.pdf` ve `Demo English.pdf` otomatik olarak
-belge listesine eklenir; inceleme için bu dosyaları doğrudan açabilirsiniz.
-"Seslendir" ile sesli okumayı ve sarı kelime vurgusunu, "OCR" ile taranmış sayfa taramasını,
-alt çubukla sayfa gezinmeyi deneyebilirsiniz.
+PDF Okuyucu Duo, hesap, giriş, abonelik veya internet bağlantısı gerektirmez. İnceleme için
+herhangi bir ek dosya yüklemeniz gerekmez: uygulama ilk açıldığında paket içindeki
+"Demo Turkish.pdf" ve "Demo English.pdf" örnek belgelerini otomatik olarak "Tümü" listesine
+kopyalar. Bu iki dosyayı doğrudan açarak tüm özellikleri test edebilirsiniz.
+(Bir demo dosyası silinirse bir daha otomatik eklenmez; temiz kurulum için uygulamayı silip
+yeniden yükleyin.)
+
+TEST ADIMLARI
+
+1) Sesli okuma ve sarı vurgu: "Demo Turkish.pdf" açın → üst bardaki "Seslendir" düğmesine
+   dokunun. Türkçe metin doğal telaffuzla okunur ve okunan kelime PDF sayfasının üzerinde
+   sarı olarak vurgulanır (vurgu dosyaya kaydedilmez). Sayfayı kaydırdığınızda önceki ses
+   kesilir ve yeni sayfadan devam eder. "Demo English.pdf" açıldığında İngilizce ses kullanılır.
+   Not: Cihazda Türkçe ses yüklü olmalıdır (Ayarlar > Erişilebilirlik > Konuşma İçeriği >
+   Sesler > Türkçe; örn. Yelda). iOS simülatöründe varsayılan Türkçe ses hazırdır.
+
+2) Ses ayarları: Üst bardaki "Ayar" ile ses, okuma hızı, uygulama dili ve "Arka Plan Çalması"
+   seçilebilir. "Arka Plan Çalması" açıkken (varsayılan) AVAudioSession .playback kullanılır;
+   cihazın yanındaki Ring/Silent anahtarı kapalı olsa da ve uygulama arka planda olsa da
+   seslendirme devam eder. Kapatıldığında .ambient kullanılır ve sessiz anahtar sesi keser.
+
+3) Paylaşım (build 2): Okuyucudaki "Paylaş" düğmesi açık PDF'i geçici dosyaya yazıp
+   UIActivityViewController ile paylaşım sayfasını açar (AirDrop, Dosyalar, Mesajlar, Mail).
+
+4) OCR: "OCR" düğmesi sayfayı Apple Vision ile tarar ve sonucu gösterir; metin katmanı
+   olmayan taranmış PDF'lerde de okuma devam eder.
+
+5) Bölümler ve klasörler: Belge listesinde "Bölümleri Aç & Oku" veya "Tamamını Oku" ile
+   sesli dinleme başlatılabilir. Sabit "Tümü" görünümü ve sınırsız özel klasörler mevcuttur.
+   Arama, yer imleri, "Başa Dön", "Sayfaya Git", normal/sepya/gece modları da üst/alt
+   çubuklardan erişilebilir.
+
+DİĞER BİLGİLER
+- Tüm veriler cihazda saklanır; veri toplanmaz, reklam/analiz/üçüncü taraf sunucu yoktur,
+  şifreleme kullanılmaz (ITSAppUsesNonExemptEncryption = false).
+- iCloud Key-Value Storage yalnızca okuma konumu eşitlemesi için kullanılır (entitlement
+  Apple Developer hesabında etkin olmalıdır); iCloud olmadan da uygulama tam çalışır.
+- iPhone ve iPad desteklenir; iPad çoklu görev için 4 yönün tamamı tanımlıdır.
+- Minimum iOS 16.1.1. Sürüm 1.0, build 2 (paylaşım sayfası düzeltmesi bu build'de).
 ```
 
 ## 4. App Privacy anketi (App Store Connect)
