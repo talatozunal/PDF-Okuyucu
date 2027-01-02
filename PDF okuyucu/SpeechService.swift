@@ -146,26 +146,50 @@ final class SpeechService: NSObject, AVSpeechSynthesizerDelegate {
                    AVSpeechUtteranceMaximumSpeechRate)
     }
 
+    // MARK: - Belge bazlı okuma dili
+
+    /// Açık belge için kilitlenen okuma dili ("tr" / "en").
+    /// Sayfa sayfa dil tahmini yapılmaz: İngilizce bir kitapta tek bir Türkçe
+    /// cümle geçse bile sesin Yelda'ya dönmesi engellenir.
+    private var lockedReadingLanguage: String?
+
+    func setReadingLanguage(_ language: String?) {
+        lockedReadingLanguage = language
+    }
+
     /// Metnin Türkçe olup olmadığını tahmin eder.
-    /// Arayüz Türkçe ise her zaman Türkçe okunur. Arayüz İngilizce olsa bile
-    /// metinde Türkçe'ye özgü karakterler (ı, İ, ş, ğ) veya yaygın Türkçe
-    /// sözcükler varsa Türkçe ses kullanılır — aksi halde İngilizce ses
-    /// "ı"yı "i", "ş"i "s", "ğ"yi "g" gibi okur.
+    /// Belge için dil kilitlendiyse o dil kullanılır; kilit yoksa Türkçe ve
+    /// İngilizce kanıtlar birlikte tartılır (tek bir yabancı karakter çevirmez).
     func shouldReadAsTurkish(_ text: String) -> Bool {
+        if let lockedReadingLanguage {
+            return lockedReadingLanguage == "tr"
+        }
+        return detectReadingLanguage(sample: text) == "tr"
+    }
+
+    /// Bir belgenin okuma dilini metin örneğinden belirler ("tr" / "en").
+    /// Karar belge düzeyinde alınır; kanıt yetersizse arayüz dili kazanır.
+    func detectReadingLanguage(sample: String) -> String {
         let uiIsEnglish = UserDefaults.standard.string(forKey: "appLanguage") == "en"
-        // Arayüz Türkçeyse varsayılan okuma dili Türkçedir
-        if !uiIsEnglish { return true }
+        let turkishChars = sample.filter { "ıİşŞğĞ".contains($0) }.count
+        let lowered = " \(sample.lowercased()) "
 
-        // 1. Türkçe'ye özgü güçlü karakterler (İngilizce metinde bulunmaz)
-        if text.contains(where: { "ıİşŞğĞ".contains($0) }) { return true }
-
-        // 2. Güçlü karakter yoksa yaygın Türkçe sözcüklerin sayısına bak
-        let lowered = " \(text.lowercased()) "
         let turkishWords = [" için ", " ve ", " bir ", " bu ", " ile ", " daha ", " çok ",
                             " değil ", " nasıl ", " olan ", " olarak ", " sonra ", " önce ",
-                            " ama ", " çünkü ", " gibi ", " kadar ", " şimdi ", " var ", " yok "]
-        let hits = turkishWords.filter { lowered.contains($0) }.count
-        return hits >= 3
+                            " ama ", " çünkü ", " gibi ", " kadar ", " şimdi ", " var ", " yok ",
+                            " ne ", " da ", " de ", " mi ", " sayfa ", " okuma ", " sesli "]
+        let englishWords = [" the ", " and ", " of ", " to ", " in ", " is ", " that ", " for ",
+                            " with ", " on ", " are ", " as ", " this ", " be ", " from ", " it ",
+                            " not ", " or ", " by ", " can ", " your ", " all ", " a "]
+
+        let trHits = turkishWords.filter { lowered.contains($0) }.count
+        let enHits = englishWords.filter { lowered.contains($0) }.count
+        let trScore = turkishChars * 2 + trHits * 3
+        let enScore = enHits * 3
+
+        if trScore >= 8, trScore > enScore { return "tr" }
+        if enScore >= 8, enScore > trScore { return "en" }
+        return uiIsEnglish ? "en" : "tr"
     }
 
     // MARK: - Noktalama işaretlerine göre parçalama

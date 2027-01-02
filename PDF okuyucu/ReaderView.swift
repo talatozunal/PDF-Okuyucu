@@ -101,6 +101,7 @@ struct ReaderView: View {
         .onChange(of: url) { newURL in
             speechRestartTask?.cancel()
             speechDrivenPage = nil
+            SpeechService.shared.setReadingLanguage(nil)
             stopSpeaking()
             currentPage = 0
             pendingCloudPage = CloudSyncService.shared.lastPage(for: newURL.lastPathComponent)
@@ -120,6 +121,7 @@ struct ReaderView: View {
         }
         .onDisappear {
             speechRestartTask?.cancel()
+            SpeechService.shared.setReadingLanguage(nil)
             stopSpeaking()
         }
         .onChange(of: currentHighlightedRange) { range in
@@ -128,6 +130,12 @@ struct ReaderView: View {
         }
         .sheet(isPresented: $showVoiceSettings) {
             VoiceSettingsView()
+        }
+        .onChange(of: showVoiceSettings) { isPresented in
+            // Ayarlardan uygulama dili değiştirildiyse belirsiz belgelerde yeni dili uygula
+            if !isPresented, let document {
+                applyReadingLanguage(for: document)
+            }
         }
         .sheet(isPresented: $showBookmarks) {
             if let document {
@@ -600,6 +608,7 @@ struct ReaderView: View {
             return
         }
         document = doc
+        applyReadingLanguage(for: doc)
         ocrSpeechCache.removeAll() // yeni belge → eski OCR sonuçları geçersiz
         speechGeneration += 1      // bekleyen OCR'ı iptal et
         speechDrivenPage = nil
@@ -616,6 +625,23 @@ struct ReaderView: View {
                 }
             }
         }
+    }
+
+    /// Belge açıldığında okuma dilini bir kez belirleyip kilitle.
+    /// İlk 5 sayfadan (en fazla 8000 karakter) örnek alınır; metin katmanı
+    /// olmayan taranmış belgelerde arayüz dili kullanılır.
+    private func applyReadingLanguage(for doc: PDFDocument) {
+        var sample = ""
+        for index in 0..<min(5, doc.pageCount) {
+            guard let page = doc.page(at: index), let text = page.string else { continue }
+            sample += text
+            sample += "\n"
+            if sample.count >= 8000 { break }
+        }
+        let language = sample.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? (UserDefaults.standard.string(forKey: "appLanguage") == "en" ? "en" : "tr")
+            : SpeechService.shared.detectReadingLanguage(sample: String(sample.prefix(8000)))
+        SpeechService.shared.setReadingLanguage(language)
     }
 
     /// Bu belge için kayıtlı okuma konumunu bul (önce yerel liste, sonra iCloud)
