@@ -111,7 +111,7 @@ struct ContentView: View {
                     HStack(spacing: 8) {
                         Button {
                             appLanguage = (appLanguage == .turkish) ? .english : .turkish
-                            UserDefaults.standard.removeObject(forKey: "preferredVoiceIdentifier")
+                            SpeechService.resetAllVoicePreferences()
                         } label: {
                             Text(isEn ? "EN" : "TR")
                                 .font(.caption.weight(.bold))

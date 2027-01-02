@@ -100,7 +100,7 @@ final class SpeechService: NSObject, AVSpeechSynthesizerDelegate {
 
         // 1. Kullanıcının seçtiği özel sesi kullan — ama yalnızca okuma diliyle uyumluysa.
         //    (Uyumlu değilse Türkçe metni İngilizce sesle okur: "sıkıntı" → "sikinti")
-        if let savedID = UserDefaults.standard.string(forKey: "preferredVoiceIdentifier"),
+        if let savedID = preferredVoiceIdentifier(),
            let customVoice = AVSpeechSynthesisVoice(identifier: savedID),
            customVoice.language.hasPrefix(wantedPrefix) {
             chosenVoice = customVoice
@@ -152,9 +152,38 @@ final class SpeechService: NSObject, AVSpeechSynthesizerDelegate {
     /// Sayfa sayfa dil tahmini yapılmaz: İngilizce bir kitapta tek bir Türkçe
     /// cümle geçse bile sesin Yelda'ya dönmesi engellenir.
     private var lockedReadingLanguage: String?
+    var readingLanguage: String? { lockedReadingLanguage }
+
+    /// Açık belgenin dosya adı: ses tercihi belgeye özel saklanır,
+    /// önceki kitabın seçtiği ses sonrakine aktarılmaz.
+    private var currentDocumentName: String?
 
     func setReadingLanguage(_ language: String?) {
         lockedReadingLanguage = language
+    }
+
+    func setDocument(_ name: String?) {
+        currentDocumentName = name
+    }
+
+    /// Belgeye özel ses tercihi anahtarı (eski tekil anahtarla uyumlu)
+    static func voicePreferenceKey(for documentName: String?) -> String {
+        guard let documentName, !documentName.isEmpty else { return "preferredVoiceIdentifier" }
+        return "preferredVoiceIdentifier.\(documentName)"
+    }
+
+    func preferredVoiceIdentifier() -> String? {
+        UserDefaults.standard.string(forKey: Self.voicePreferenceKey(for: currentDocumentName))
+    }
+
+    /// Uygulama dili değiştiğinde tüm belgelere ait kayıtlı ses seçimlerini temizler.
+    static func resetAllVoicePreferences() {
+        let defaults = UserDefaults.standard
+        defaults.removeObject(forKey: "preferredVoiceIdentifier")
+        for key in defaults.dictionaryRepresentation().keys
+            where key.hasPrefix("preferredVoiceIdentifier.") {
+            defaults.removeObject(forKey: key)
+        }
     }
 
     /// Metnin Türkçe olup olmadığını tahmin eder.

@@ -107,13 +107,15 @@ TEST ADIMLARI
    (2. sayfadaki tek Türkçe cümle sesi değiştirmez), "Demo Turkish.pdf" Türkçe sesle okunur.
    Not: Cihazda Türkçe ses yüklü olmalıdır (Ayarlar > Erişilebilirlik > Konuşma İçeriği >
    Sesler > Türkçe; örn. Yelda). iOS simülatöründe varsayılan Türkçe ses hazırdır.
+   Okuma dili ve ses tercihi belgeye özeldir: önceki kitapta seçilen ses sonrakine
+   aktarılmaz; "Ayar" ekranı her açılışta açık kitabın diline göre sıfırlanır.
 
 2) Ses ayarları: Üst bardaki "Ayar" ile ses, okuma hızı, uygulama dili ve "Arka Plan Çalması"
    seçilebilir. "Arka Plan Çalması" açıkken (varsayılan) AVAudioSession .playback kullanılır;
    cihazın yanındaki Ring/Silent anahtarı kapalı olsa da ve uygulama arka planda olsa da
    seslendirme devam eder. Kapatıldığında .ambient kullanılır ve sessiz anahtar sesi keser.
 
-3) Paylaşım (build 3): Okuyucudaki "Paylaş" düğmesi açık PDF'i geçici dosyaya yazıp
+3) Paylaşım (build 4): Okuyucudaki "Paylaş" düğmesi açık PDF'i geçici dosyaya yazıp
    UIActivityViewController ile paylaşım sayfasını açar (AirDrop, Dosyalar, Mesajlar, Mail).
 
 4) OCR: "OCR" düğmesi sayfayı Apple Vision ile tarar ve sonucu gösterir; metin katmanı
@@ -130,7 +132,7 @@ DİĞER BİLGİLER
 - iCloud Key-Value Storage yalnızca okuma konumu eşitlemesi için kullanılır (entitlement
   Apple Developer hesabında etkin olmalıdır); iCloud olmadan da uygulama tam çalışır.
 - iPhone ve iPad desteklenir; iPad çoklu görev için 4 yönün tamamı tanımlıdır.
-- Minimum iOS 16.1.1. Sürüm 1.0, build 3 (paylaşım sayfası + belge bazlı sabit okuma dili + iPad 4 yön düzeltmeleri bu build'de).
+- Minimum iOS 16.1.1. Sürüm 1.0, build 4 (paylaşım sayfası + belge bazlı sabit okuma dili + belgeye özel ses tercihi + iPad 4 yön düzeltmeleri bu build'de).
 ```
 
 ## 4. App Privacy anketi (App Store Connect)

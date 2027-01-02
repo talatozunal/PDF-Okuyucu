@@ -102,6 +102,7 @@ struct ReaderView: View {
             speechRestartTask?.cancel()
             speechDrivenPage = nil
             SpeechService.shared.setReadingLanguage(nil)
+            SpeechService.shared.setDocument(nil)
             stopSpeaking()
             currentPage = 0
             pendingCloudPage = CloudSyncService.shared.lastPage(for: newURL.lastPathComponent)
@@ -122,6 +123,7 @@ struct ReaderView: View {
         .onDisappear {
             speechRestartTask?.cancel()
             SpeechService.shared.setReadingLanguage(nil)
+            SpeechService.shared.setDocument(nil)
             stopSpeaking()
         }
         .onChange(of: currentHighlightedRange) { range in
@@ -129,7 +131,10 @@ struct ReaderView: View {
             updatePDFHighlight(range)
         }
         .sheet(isPresented: $showVoiceSettings) {
-            VoiceSettingsView()
+            VoiceSettingsView(
+                documentName: url.lastPathComponent,
+                readingLanguage: SpeechService.shared.readingLanguage
+            )
         }
         .onChange(of: showVoiceSettings) { isPresented in
             // Ayarlardan uygulama dili değiştirildiyse belirsiz belgelerde yeni dili uygula
@@ -608,6 +613,10 @@ struct ReaderView: View {
             return
         }
         document = doc
+        let documentName = url.lastPathComponent
+        SpeechService.shared.setDocument(documentName)
+        // Eski sürümden kalan tekil ses tercihi, yeni kitaba taşınmasın
+        UserDefaults.standard.removeObject(forKey: "preferredVoiceIdentifier")
         applyReadingLanguage(for: doc)
         ocrSpeechCache.removeAll() // yeni belge → eski OCR sonuçları geçersiz
         speechGeneration += 1      // bekleyen OCR'ı iptal et
@@ -642,6 +651,15 @@ struct ReaderView: View {
             ? (UserDefaults.standard.string(forKey: "appLanguage") == "en" ? "en" : "tr")
             : SpeechService.shared.detectReadingLanguage(sample: String(sample.prefix(8000)))
         SpeechService.shared.setReadingLanguage(language)
+
+        // Bu belge için kayıtlı ses varsa yalnızca dil uyuşuyorsa koru;
+        // önceki kitabın diliyle seçilmiş bir ses takılı kaldıysa sıfırla.
+        let key = SpeechService.voicePreferenceKey(for: url.lastPathComponent)
+        if let savedID = UserDefaults.standard.string(forKey: key),
+           let voice = AVSpeechSynthesisVoice(identifier: savedID),
+           !voice.language.hasPrefix(language) {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
     }
 
     /// Bu belge için kayıtlı okuma konumunu bul (önce yerel liste, sonra iCloud)

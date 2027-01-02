@@ -2,6 +2,9 @@ import SwiftUI
 import AVFoundation
 
 struct VoiceSettingsView: View {
+    var documentName: String? = nil
+    var readingLanguage: String? = nil
+
     @Environment(\.dismiss) private var dismiss
     @AppStorage("appLanguage") private var appLanguage: AppLanguage = .turkish
     @AppStorage("speechRateMultiplier") private var speechRate: Double = 0.8
@@ -10,7 +13,10 @@ struct VoiceSettingsView: View {
 
     @State private var turkishVoices: [AVSpeechSynthesisVoice] = []
     @State private var englishVoices: [AVSpeechSynthesisVoice] = []
-    @State private var selectedIdentifier: String? = UserDefaults.standard.string(forKey: "preferredVoiceIdentifier")
+    @State private var selectedIdentifier: String? = nil
+
+    /// Ses tercihi belgeye özeldir: önceki kitabın seçimi sonrakine aktarılmaz.
+    private var voiceKey: String { SpeechService.voicePreferenceKey(for: documentName) }
 
     var body: some View {
         NavigationView {
@@ -68,26 +74,53 @@ struct VoiceSettingsView: View {
                 }
 
                 // 3. Türkçe Sesler
-                Section(appLanguage == .turkish ? "Türkçe Sesler" : "Turkish Voices") {
+                Section {
                     ForEach(turkishVoices, id: \.identifier) { voice in
                         voiceRow(voice)
+                    }
+                } header: {
+                    Text(appLanguage == .turkish ? "Türkçe Sesler" : "Turkish Voices")
+                } footer: {
+                    if readingLanguage == "tr" {
+                        Text(appLanguage == .turkish
+                             ? "Açık kitap Türkçe algılandı; bu kitap için seçilen ses yalnızca bu kitapta geçerli."
+                             : "The open book was detected as Turkish; the selected voice applies only to this book.")
                     }
                 }
 
                 // 4. İngilizce Sesler
-                Section(appLanguage == .turkish ? "İngilizce Sesler" : "English Voices") {
+                Section {
                     ForEach(englishVoices, id: \.identifier) { voice in
                         voiceRow(voice)
+                    }
+                } header: {
+                    Text(appLanguage == .turkish ? "İngilizce Sesler" : "English Voices")
+                } footer: {
+                    if readingLanguage == "en" {
+                        Text(appLanguage == .turkish
+                             ? "Açık kitap İngilizce algılandı; bu kitap için seçilen ses yalnızca bu kitapta geçerli."
+                             : "The open book was detected as English; the selected voice applies only to this book.")
                     }
                 }
             }
             .navigationTitle(appLanguage == .turkish ? "Dil ve Ses Seçimi" : "Language & Voice")
             .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    if selectedIdentifier != nil {
+                        Button(appLanguage == .turkish ? "Sıfırla" : "Reset") {
+                            UserDefaults.standard.removeObject(forKey: voiceKey)
+                            selectedIdentifier = nil
+                        }
+                    }
+                }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(appLanguage == .turkish ? "Kapat" : "Close") { dismiss() }
                 }
             }
             .onAppear {
+                // Her açılışta güncel belgenin seçimini yeniden oku (eski seçim takılı kalmasın)
+                UserDefaults.standard.removeObject(forKey: "preferredVoiceIdentifier")
+                selectedIdentifier = UserDefaults.standard.string(forKey: voiceKey)
                 loadVoices()
             }
         }
@@ -97,7 +130,7 @@ struct VoiceSettingsView: View {
     private func voiceRow(_ voice: AVSpeechSynthesisVoice) -> some View {
         Button {
             selectedIdentifier = voice.identifier
-            UserDefaults.standard.set(voice.identifier, forKey: "preferredVoiceIdentifier")
+            UserDefaults.standard.set(voice.identifier, forKey: voiceKey)
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
